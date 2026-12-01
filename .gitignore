@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dev-dist/
+__pycache__/
+*.pyc
+db.sqlite3
+backend/media/
+backend/staticfiles/
+.env
+.env.local
+.env*.local
+.venv/
+.vercel/
+.neon/
+.neon
+.vapid_dev.json

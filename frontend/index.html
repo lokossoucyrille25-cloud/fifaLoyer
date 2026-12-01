@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <!-- Couleur de barre système (Android Chrome, Safari iOS 15+) -->
+    <meta name="theme-color" content="#0E5A49" />
+    <meta name="theme-color" content="#0E5A49" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#083d31" media="(prefers-color-scheme: dark)" />
+
+    <!-- SEO & description -->
+    <meta name="description" content="fifaLoyer : gérez vos loyers, charges et relevés de compteur facilement, même sans réseau." />
+    <meta name="application-name" content="fifaLoyer" />
+
+    <!-- PWA : mode plein-écran sur iOS (Safari ne lit pas le manifest) -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="fifaLoyer" />
+
+    <!-- Icônes -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Apple Touch Icons (iOS) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/icones/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icones/icone-152.png" />
+    <link rel="apple-touch-icon" sizes="144x144" href="/icones/icone-144.png" />
+    <!-- Splash screens iOS (facultatif mais recommandé) -->
+    <meta name="apple-touch-startup-image" content="/icones/icone-512.png" />
+
+    <!-- Microsoft Tiles (Windows 10 / Edge) -->
+    <meta name="msapplication-TileColor" content="#0E5A49" />
+    <meta name="msapplication-TileImage" content="/icones/icone-144.png" />
+
+    <!-- Open Graph (partage sur réseaux sociaux) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="fifaLoyer – Gestion de loyer" />
+    <meta property="og:description" content="Payez votre loyer, suivez vos charges et saisissez vos relevés, même hors ligne." />
+    <meta property="og:image" content="/icones/icone-512.png" />
+
+    <title>fifaLoyer</title>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
