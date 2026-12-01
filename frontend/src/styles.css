@@ -320,7 +320,10 @@ body {
 
 /* connexion */
 .connexion { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 28px 24px; overflow-y: auto; }
-.logo { width: 56px; height: 56px; border-radius: 14px; background: var(--vert); color: var(--creme); display: flex; align-items: center; justify-content: center; }
+.logo { width: 64px; height: 64px; border-radius: 16px; background: #105945; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16, 89, 69, 0.18); }
+.logo-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.logo-accueil { width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover; box-shadow: 0 2px 8px rgba(16, 89, 69, 0.18); }
+.logo-mini { width: 28px; height: 28px; border-radius: 8px; flex: none; object-fit: cover; }
 
 /* paiement par code PIN */
 .telephone-demande { align-self: center; width: 230px; padding: 18px; background: #fff; border: 1px solid var(--ligne); border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }

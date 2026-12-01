@@ -44,9 +44,12 @@ export default function Accueil() {
     return (
       <Ecran sansEntete nav="locataire" aide={Boolean(moi.donnees.proprietaire)}>
         <div className="entre" style={{ alignItems: 'flex-start', paddingTop: 8 }}>
-          <div>
-            <p className="salut">Bonjour, {prenom || '…'}</p>
-            <h1 className="grand-titre">Votre logement</h1>
+          <div className="rangee" style={{ alignItems: 'center', gap: 12 }}>
+            <img src="/icones/icone-192.png" alt="fifaLoyer" className="logo-accueil" />
+            <div>
+              <p className="salut">Bonjour, {prenom || '…'}</p>
+              <h1 className="grand-titre">Votre logement</h1>
+            </div>
           </div>
           <Link to="/profil/rappels" className="bouton-rond" aria-label="Rappels et notifications">
             <IcCloche taille={20} />
@@ -66,12 +69,15 @@ export default function Accueil() {
   return (
     <Ecran sansEntete nav="locataire" aide>
       <div className="entre" style={{ alignItems: 'flex-start', paddingTop: 8 }}>
-        <div>
-          <p className="salut">Bonjour, {prenom || '…'}</p>
-          <h1 className="grand-titre">Votre logement</h1>
-          <p className="discret" style={{ marginTop: 2 }}>
-            {logement ? `${logement.nom} · ${logement.ville}` : ' '}
-          </p>
+        <div className="rangee" style={{ alignItems: 'center', gap: 12 }}>
+          <img src="/icones/icone-192.png" alt="fifaLoyer" className="logo-accueil" />
+          <div>
+            <p className="salut">Bonjour, {prenom || '…'}</p>
+            <h1 className="grand-titre">Votre logement</h1>
+            <p className="discret" style={{ marginTop: 2 }}>
+              {logement ? `${logement.nom} · ${logement.ville}` : ' '}
+            </p>
+          </div>
         </div>
         <Link to="/profil/rappels" className="bouton-rond" aria-label="Rappels et notifications">
           <IcCloche taille={20} />

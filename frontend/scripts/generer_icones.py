@@ -1,50 +1,64 @@
-"""Régénère toutes les icônes PWA de fifaLoyer dans public/. Demande Pillow (pip install Pillow)."""
+"""Génère toutes les icônes PWA, favicons et le logo d'accueil fifaLoyer depuis les visuels sources."""
+import base64
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-VERT = (14, 90, 73)
-CREME = (246, 243, 236)
-AMBRE = (244, 166, 58)
-PUBLIC = Path(__file__).resolve().parent.parent / "public"
+SCRIPTS = Path(__file__).resolve().parent
+ASSETS = SCRIPTS / "assets"
+PUBLIC = SCRIPTS.parent / "public"
 DOSSIER = PUBLIC / "icones"
 
+SOURCE_PRINCIPAL = ASSETS / "logo-principal.jpg"
+SOURCE_MASKABLE = ASSETS / "logo-maskable.jpg"
 
-def dessiner(taille, maskable=False, rayon=None):
-    if maskable:
-        image = Image.new("RGBA", (taille, taille), VERT)
-    else:
-        image = Image.new("RGBA", (taille, taille), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    if not maskable:
-        r = rayon if rayon is not None else int(taille * 0.22)
-        d.rounded_rectangle([0, 0, taille - 1, taille - 1], radius=r, fill=VERT)
 
-    echelle = 0.80 if maskable else 1.0
-    u = (taille * echelle) / 512.0
-    marge = (taille * (1.0 - echelle)) / 2.0
+def arrondir(image, taille, ratio_rayon=0.22):
+    img = image.convert("RGBA").resize((taille, taille), Image.Resampling.LANCZOS)
+    ss = 4
+    grand = taille * ss
+    masque = Image.new("L", (grand, grand), 0)
+    d = ImageDraw.Draw(masque)
+    d.rounded_rectangle([0, 0, grand - 1, grand - 1], radius=max(4, int(grand * ratio_rayon)), fill=255)
+    img.putalpha(masque.resize((taille, taille), Image.Resampling.LANCZOS))
+    return img
 
-    # Maison fifaLoyer : toit, façade, porte et poignée ambre
-    d.polygon(
-        [
-            (marge + 256 * u, marge + 118 * u),
-            (marge + 96 * u, marge + 262 * u),
-            (marge + 416 * u, marge + 262 * u),
-        ],
-        fill=CREME,
+
+def plein(image, taille):
+    return image.convert("RGBA").resize((taille, taille), Image.Resampling.LANCZOS)
+
+
+def ecrire_favicon_svg(img_png):
+    tampon = BytesIO()
+    img_png.save(tampon, format="PNG", optimize=True)
+    b64 = base64.b64encode(tampon.getvalue()).decode("ascii")
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        f'<image width="64" height="64" href="data:image/png;base64,{b64}"/>'
+        "</svg>"
     )
-    d.rectangle([marge + 140 * u, marge + 252 * u, marge + 372 * u, marge + 394 * u], fill=CREME)
-    d.rectangle([marge + 226 * u, marge + 296 * u, marge + 286 * u, marge + 394 * u], fill=VERT)
-    d.ellipse([marge + 268 * u, marge + 336 * u, marge + 278 * u, marge + 346 * u], fill=AMBRE)
-    return image
+    (PUBLIC / "favicon.svg").write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":
     DOSSIER.mkdir(parents=True, exist_ok=True)
+    principal = Image.open(SOURCE_PRINCIPAL)
+    maskable = Image.open(SOURCE_MASKABLE)
+
     for taille in (72, 96, 128, 144, 152, 192, 384, 512):
-        dessiner(taille).save(DOSSIER / f"icone-{taille}.png")
+        arrondir(principal, taille).save(DOSSIER / f"icone-{taille}.png", optimize=True)
+
     for taille in (192, 512):
-        dessiner(taille, maskable=True).save(DOSSIER / f"icone-maskable-{taille}.png")
-    dessiner(180, rayon=0).save(DOSSIER / "apple-touch-icon.png")
-    dessiner(32, rayon=5).save(PUBLIC / "favicon.png")
-    print("Icônes fifaLoyer écrites dans", DOSSIER)
+        plein(maskable, taille).save(DOSSIER / f"icone-maskable-{taille}.png", optimize=True)
+
+    plein(maskable, 180).save(DOSSIER / "apple-touch-icon.png", optimize=True)
+    plein(maskable, 512).save(DOSSIER / "splash-512.png", optimize=True)
+    plein(principal, 512).save(PUBLIC / "logo.png", optimize=True)
+
+    fav32 = arrondir(principal, 32, ratio_rayon=0.22)
+    fav32.save(PUBLIC / "favicon.png", optimize=True)
+    arrondir(principal, 64, ratio_rayon=0.22).save(DOSSIER / "favicon-64.png", optimize=True)
+    ecrire_favicon_svg(arrondir(principal, 64, ratio_rayon=0.22))
+
+    print("Icônes et favicon fifaLoyer générés dans", PUBLIC)

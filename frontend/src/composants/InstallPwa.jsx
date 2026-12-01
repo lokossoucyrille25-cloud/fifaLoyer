@@ -9,7 +9,6 @@
  * après que l'utilisateur ait cliqué "Plus tard" (cookie sessionStorage).
  */
 import { useEffect, useState } from 'react';
-import { IcTelecharger } from './icones.jsx';
 
 /** Détecte si l'appli tourne déjà en mode standalone (installée) */
 function estInstalle() {
@@ -97,7 +96,7 @@ export default function InstallPwa() {
   /* Android / Chrome / Edge : bannière native différée */
   return (
     <div className="bandeau-install" role="complementary" aria-label="Installer l'application">
-      <IcTelecharger taille={18} />
+      <img src="/icones/icone-96.png" alt="" className="logo-mini" />
       <span className="bandeau-install-texte">
         Installez <strong>fifaLoyer</strong> sur votre téléphone
       </span>

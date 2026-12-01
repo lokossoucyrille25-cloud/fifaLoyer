@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { IcMaison } from '../composants/icones.jsx';
 import { Bouton, Champ } from '../composants/ui.jsx';
 import { useAuth } from '../contexte.jsx';
 import { ErreurReseau } from '../lib/api.js';
@@ -57,7 +56,7 @@ export default function Inscription() {
   return (
     <form className="connexion" onSubmit={valider}>
       <div className="logo">
-        <IcMaison taille={30} />
+        <img src="/icones/icone-192.png" alt="Logo fifaLoyer" className="logo-img" />
       </div>
       <div className="colonne" style={{ gap: 6 }}>
         <h1 className="grand-titre" style={{ marginTop: 0 }}>Créer un compte</h1>

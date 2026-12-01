@@ -14,6 +14,7 @@ export default defineConfig({
       includeAssets: [
         'favicon.svg',
         'favicon.png',
+        'logo.png',
         'icones/*.png',
         'sw-push.js',
       ],
