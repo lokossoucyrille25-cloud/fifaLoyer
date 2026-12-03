@@ -39,13 +39,15 @@ export default function ProfilProprio() {
         </div>
       </div>
 
-      {rubriques.map(([vers, titre, info]) => (
-        <Link key={vers} to={vers} className="item-liste">
-          <span className="plein"><strong>{titre}</strong></span>
-          {info && <span className="petit">{info}</span>}
-          <IcSuivant taille={18} />
-        </Link>
-      ))}
+      <div className="grille-items">
+        {rubriques.map(([vers, titre, info]) => (
+          <Link key={vers} to={vers} className="item-liste">
+            <span className="plein"><strong>{titre}</strong></span>
+            {info && <span className="petit">{info}</span>}
+            <IcSuivant taille={18} />
+          </Link>
+        ))}
+      </div>
 
       <BoutonDeconnexion />
     </Ecran>

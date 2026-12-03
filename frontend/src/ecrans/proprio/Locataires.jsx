@@ -30,35 +30,37 @@ export default function Locataires() {
 
       {onglet === 'locataires' ? (
         <>
-          <div className="colonne">
+          <div className="actions-ligne">
             <Bouton to="/proprio/locataires/nouveau">Ajouter un locataire</Bouton>
             <Bouton variante="secondaire" to="/proprio/baux/nouveau">Attribuer un bail</Bouton>
           </div>
           <Etat etat={locataires}>
             {(liste) =>
               liste.length ? (
-                liste.map((l) => (
-                  <Link
-                    key={l.id}
-                    to={l.bail_actif ? `/proprio/locataires/${l.bail_actif.id}` : `/proprio/baux/nouveau?locataire=${l.id}`}
-                    className="item-liste"
-                  >
-                    <Avatar texte={l.initiales} />
-                    <span className="plein">
-                      <strong>{l.nom_complet}</strong>
-                      <span className="petit">
-                        {l.bail_actif
-                          ? `${l.bail_actif.logement} · loyer ${fcfa(l.bail_actif.loyer)} FCFA`
-                          : `${l.telephone_affiche} · sans logement attribué`}
+                <div className="grille-items">
+                  {liste.map((l) => (
+                    <Link
+                      key={l.id}
+                      to={l.bail_actif ? `/proprio/locataires/${l.bail_actif.id}` : `/proprio/baux/nouveau?locataire=${l.id}`}
+                      className="item-liste"
+                    >
+                      <Avatar texte={l.initiales} />
+                      <span className="plein">
+                        <strong>{l.nom_complet}</strong>
+                        <span className="petit">
+                          {l.bail_actif
+                            ? `${l.bail_actif.logement} · loyer ${fcfa(l.bail_actif.loyer)} FCFA`
+                            : `${l.telephone_affiche} · sans logement attribué`}
+                        </span>
                       </span>
-                    </span>
-                    <Pastille
-                      libelle={l.bail_actif ? 'Bail actif' : 'Sans bail'}
-                      ton={l.bail_actif ? 'vert' : 'ambre'}
-                    />
-                    <IcSuivant taille={18} />
-                  </Link>
-                ))
+                      <Pastille
+                        libelle={l.bail_actif ? 'Bail actif' : 'Sans bail'}
+                        ton={l.bail_actif ? 'vert' : 'ambre'}
+                      />
+                      <IcSuivant taille={18} />
+                    </Link>
+                  ))}
+                </div>
               ) : (
                 <Vide
                   titre="Aucun locataire"
@@ -74,26 +76,28 @@ export default function Locataires() {
           <Etat etat={logements}>
             {(liste) =>
               liste.length ? (
-                liste.map((g) => (
-                  <Link
-                    key={g.id}
-                    to={`/proprio/logements/${g.id}`}
-                    className="item-liste"
-                  >
-                    <span className="plein">
-                      <strong>{g.nom}</strong>
-                      <span className="petit">
-                        Code {g.code}{g.ville ? ` · ${g.ville}` : ''}
-                        {g.bail_actif ? ` · occupé par ${g.bail_actif.locataire}` : ''}
+                <div className="grille-items">
+                  {liste.map((g) => (
+                    <Link
+                      key={g.id}
+                      to={`/proprio/logements/${g.id}`}
+                      className="item-liste"
+                    >
+                      <span className="plein">
+                        <strong>{g.nom}</strong>
+                        <span className="petit">
+                          Code {g.code}{g.ville ? ` · ${g.ville}` : ''}
+                          {g.bail_actif ? ` · occupé par ${g.bail_actif.locataire}` : ''}
+                        </span>
                       </span>
-                    </span>
-                    <Pastille
-                      libelle={g.bail_actif ? 'Occupé' : 'Libre'}
-                      ton={g.bail_actif ? 'vert' : 'ambre'}
-                    />
-                    <IcSuivant taille={18} />
-                  </Link>
-                ))
+                      <Pastille
+                        libelle={g.bail_actif ? 'Occupé' : 'Libre'}
+                        ton={g.bail_actif ? 'vert' : 'ambre'}
+                      />
+                      <IcSuivant taille={18} />
+                    </Link>
+                  ))}
+                </div>
               ) : (
                 <Vide
                   titre="Aucun logement"

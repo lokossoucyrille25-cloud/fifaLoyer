@@ -20,25 +20,27 @@ export default function Historique() {
       <Etat etat={etat}>
         {(paiements) =>
           paiements.length ? (
-            paiements.map((p) => (
-              <Link
-                key={p.id}
-                to={estProprio ? `/proprio/quittance/${p.id}` : `/quittance/${p.id}`}
-                className="item-liste"
-              >
-                <span className="rond-icone"><IcDocument taille={18} /></span>
-                <span className="plein">
-                  <strong>
-                    {estProprio ? `${p.locataire.nom_complet} · ${p.logement.court}` : majuscule(moisAnnee(p.mois))}
-                  </strong>
-                  <span className="petit">
-                    {estProprio ? `${majuscule(moisAnnee(p.mois))} · ` : ''}
-                    {p.operateur_libelle} · payé le {jourMoisAnnee(p.valide_le)}
+            <div className="grille-items">
+              {paiements.map((p) => (
+                <Link
+                  key={p.id}
+                  to={estProprio ? `/proprio/quittance/${p.id}` : `/quittance/${p.id}`}
+                  className="item-liste"
+                >
+                  <span className="rond-icone"><IcDocument taille={18} /></span>
+                  <span className="plein">
+                    <strong>
+                      {estProprio ? `${p.locataire.nom_complet} · ${p.logement.court}` : majuscule(moisAnnee(p.mois))}
+                    </strong>
+                    <span className="petit">
+                      {estProprio ? `${majuscule(moisAnnee(p.mois))} · ` : ''}
+                      {p.operateur_libelle} · payé le {jourMoisAnnee(p.valide_le)}
+                    </span>
                   </span>
-                </span>
-                <strong style={{ fontSize: 14 }}>{fcfa(p.montant)} FCFA</strong>
-              </Link>
-            ))
+                  <strong style={{ fontSize: 14 }}>{fcfa(p.montant)} FCFA</strong>
+                </Link>
+              ))}
+            </div>
           ) : (
             <Vide
               titre={estProprio ? 'Aucun encaissement pour le moment' : 'Aucun paiement pour le moment'}

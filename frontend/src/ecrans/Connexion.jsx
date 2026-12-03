@@ -33,7 +33,8 @@ export default function Connexion() {
   }
 
   return (
-    <form className="connexion" onSubmit={valider}>
+    <div className="page-auth">
+      <form className="connexion" onSubmit={valider}>
       <div className="logo">
         <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-192.png`} alt="Logo fifaLoyer" className="logo-img" />
       </div>
@@ -70,5 +71,6 @@ export default function Connexion() {
         <p className="petit centre">Une fois connecté, l'application reste utilisable sans réseau.</p>
       </div>
     </form>
+    </div>
   );
 }

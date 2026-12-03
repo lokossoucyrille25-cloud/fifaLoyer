@@ -31,16 +31,20 @@ export default function Factures() {
           if (!liste.length) {
             return <Vide titre="Aucune facture ici" texte="Les factures apparaissent après la validation de vos relevés." />;
           }
-          return liste.map((f) => (
-            <Link key={f.id} to={`/factures/${f.id}`} className="item-liste">
-              <span className="plein">
-                <strong>{majuscule(nomMois(f.mois))} {f.mois.slice(0, 4)}</strong>
-                <span className="petit">{f.numero} · {fcfa(f.total)} FCFA</span>
-              </span>
-              <Pastille statut={f.statut} />
-              <IcSuivant taille={18} />
-            </Link>
-          ));
+          return (
+            <div className="grille-items">
+              {liste.map((f) => (
+                <Link key={f.id} to={`/factures/${f.id}`} className="item-liste">
+                  <span className="plein">
+                    <strong>{majuscule(nomMois(f.mois))} {f.mois.slice(0, 4)}</strong>
+                    <span className="petit">{f.numero} · {fcfa(f.total)} FCFA</span>
+                  </span>
+                  <Pastille statut={f.statut} />
+                  <IcSuivant taille={18} />
+                </Link>
+              ))}
+            </div>
+          );
         }}
       </Etat>
     </Ecran>

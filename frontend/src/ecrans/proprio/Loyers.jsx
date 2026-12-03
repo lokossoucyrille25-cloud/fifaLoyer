@@ -74,32 +74,36 @@ function Tableau({ t, recharger }) {
       {t.lignes.length === 0 && (
         <>
           <Vide titre="Aucune facture pour ce mois" texte="Elles apparaissent dès qu'un locataire a un bail actif." />
-          <div className="colonne">
+          <div className="actions-ligne">
             <Bouton to="/proprio/logements/nouveau">Ajouter un logement</Bouton>
             <Bouton variante="secondaire" to="/proprio/locataires/nouveau">Ajouter un locataire</Bouton>
           </div>
         </>
       )}
-      {t.lignes.map((l) => (
-        <div key={l.facture_id} className="ligne-loyer">
-          <Link to={`/proprio/factures/${l.facture_id}`} className="ligne-loyer-lien">
-            <Avatar texte={l.initiales} />
-            <div className="plein">
-              <strong>{l.locataire}</strong>
-              <span className="petit">{l.logement} · {fcfa(l.total)} FCFA</span>
-              {l.jours_de_retard > 0 && l.action !== 'paye' && (
-                <span className="petit" style={{ color: 'var(--rouge-texte)', fontWeight: 600 }}>
-                  {l.jours_de_retard} jour{l.jours_de_retard > 1 ? 's' : ''} de retard
-                </span>
-              )}
+      {t.lignes.length > 0 && (
+        <div className="grille-items large">
+          {t.lignes.map((l) => (
+            <div key={l.facture_id} className="ligne-loyer">
+              <Link to={`/proprio/factures/${l.facture_id}`} className="ligne-loyer-lien">
+                <Avatar texte={l.initiales} />
+                <div className="plein">
+                  <strong>{l.locataire}</strong>
+                  <span className="petit">{l.logement} · {fcfa(l.total)} FCFA</span>
+                  {l.jours_de_retard > 0 && l.action !== 'paye' && (
+                    <span className="petit" style={{ color: 'var(--rouge-texte)', fontWeight: 600 }}>
+                      {l.jours_de_retard} jour{l.jours_de_retard > 1 ? 's' : ''} de retard
+                    </span>
+                  )}
+                </div>
+              </Link>
+              <div className="droite">
+                <Pastille statut={!l.publiee ? 'brouillon' : l.statut === 'payee' ? 'paye' : l.statut} />
+                <Action ligne={l} recharger={recharger} />
+              </div>
             </div>
-          </Link>
-          <div className="droite">
-            <Pastille statut={!l.publiee ? 'brouillon' : l.statut === 'payee' ? 'paye' : l.statut} />
-            <Action ligne={l} recharger={recharger} />
-          </div>
+          ))}
         </div>
-      ))}
+      )}
     </>
   );
 }

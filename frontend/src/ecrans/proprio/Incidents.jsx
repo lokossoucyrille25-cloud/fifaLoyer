@@ -79,22 +79,26 @@ export default function IncidentsProprio() {
               />
             );
           }
-          return affiches.map((inc) => (
-            <Link key={inc.id} to={`/proprio/incidents/${inc.id}`} className="item-liste">
-              <span className="plein">
-                <strong>{inc.titre}</strong>
-                <span className="petit">
-                  {inc.logement.court} · {inc.locataire.nom_complet} · {inc.categorie_libelle}
-                </span>
-                <span className="petit">
-                  {depuis(inc.cree_le)}
-                  {inc.cout_reparation > 0 ? ` · Coût : ${fcfa(inc.cout_reparation)} FCFA` : ''}
-                </span>
-              </span>
-              <Pastille statut={inc.statut} />
-              <IcSuivant taille={18} />
-            </Link>
-          ));
+          return (
+            <div className="grille-items">
+              {affiches.map((inc) => (
+                <Link key={inc.id} to={`/proprio/incidents/${inc.id}`} className="item-liste">
+                  <span className="plein">
+                    <strong>{inc.titre}</strong>
+                    <span className="petit">
+                      {inc.logement.court} · {inc.locataire.nom_complet} · {inc.categorie_libelle}
+                    </span>
+                    <span className="petit">
+                      {depuis(inc.cree_le)}
+                      {inc.cout_reparation > 0 ? ` · Coût : ${fcfa(inc.cout_reparation)} FCFA` : ''}
+                    </span>
+                  </span>
+                  <Pastille statut={inc.statut} />
+                  <IcSuivant taille={18} />
+                </Link>
+              ))}
+            </div>
+          );
         }}
       </Etat>
 

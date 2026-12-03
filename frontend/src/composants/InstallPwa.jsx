@@ -28,6 +28,11 @@ function estSafari() {
   return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 }
 
+/** Détecte un appareil mobile / tablette */
+function estMobile() {
+  return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+}
+
 export default function InstallPwa() {
   const [promptDifere, setPromptDifere] = useState(null); // Android : événement natif
   const [afficherIos, setAfficherIos] = useState(false);   // iOS : guide manuel
@@ -81,31 +86,37 @@ export default function InstallPwa() {
   if (afficherIos) {
     return (
       <div className="bandeau-install" role="complementary" aria-label="Installer l'application">
-        <span className="bandeau-install-texte">
-          📲 Installez <strong>fifaLoyer</strong> : appuyez sur{' '}
-          <span className="ios-partage">⬆️</span> puis{' '}
-          <em>« Sur l'écran d'accueil »</em>
-        </span>
-        <button className="bandeau-install-fermer" onClick={ignorer} aria-label="Fermer">
-          ✕
-        </button>
+        <div className="bandeau-install-interieur">
+          <span className="bandeau-install-texte">
+            📲 Installez <strong>fifaLoyer</strong> : appuyez sur{' '}
+            <span className="ios-partage">⬆️</span> puis{' '}
+            <em>« Sur l'écran d'accueil »</em>
+          </span>
+          <button className="bandeau-install-fermer" onClick={ignorer} aria-label="Fermer">
+            ✕
+          </button>
+        </div>
       </div>
     );
   }
 
-  /* Android / Chrome / Edge : bannière native différée */
+  /* Android / Chrome / Edge (mobile et ordinateur) : bannière native différée */
   return (
     <div className="bandeau-install" role="complementary" aria-label="Installer l'application">
-      <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-96.png`} alt="" className="logo-mini" />
-      <span className="bandeau-install-texte">
-        Installez <strong>fifaLoyer</strong> sur votre téléphone
-      </span>
-      <button className="bouton petit ambre" style={{ flex: 'none', height: 36 }} onClick={installer}>
-        Installer
-      </button>
-      <button className="bandeau-install-fermer" onClick={ignorer} aria-label="Plus tard">
-        ✕
-      </button>
+      <div className="bandeau-install-interieur">
+        <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-96.png`} alt="" className="logo-mini" />
+        <span className="bandeau-install-texte">
+          {estMobile()
+            ? <>Installez <strong>fifaLoyer</strong> sur votre téléphone</>
+            : <>Installez l'application <strong>fifaLoyer</strong> sur votre ordinateur</>}
+        </span>
+        <button className="bouton petit ambre" style={{ flex: 'none', height: 36 }} onClick={installer}>
+          Installer
+        </button>
+        <button className="bandeau-install-fermer" onClick={ignorer} aria-label="Plus tard">
+          ✕
+        </button>
+      </div>
     </div>
   );
 }

@@ -42,61 +42,66 @@ function Avis({ facture }) {
 function Detail({ facture }) {
   return (
     <>
-      <Carte className="carte-verte">
-        <div className="entre">
-          <span style={{ fontSize: 13, fontWeight: 700 }}>{facture.numero}</span>
-          <Pastille statut={facture.statut} />
+      <div className="grille-web hero-gauche">
+        <div className="colonne" style={{ gap: 14 }}>
+          <Carte className="carte-verte">
+            <div className="entre">
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{facture.numero}</span>
+              <Pastille statut={facture.statut} />
+            </div>
+            <div>
+              <div className="montant">{fcfa(facture.total)} <small>FCFA</small></div>
+              <div style={{ fontSize: 13, fontWeight: 500, marginTop: 2 }}>
+                {facture.statut === 'payee'
+                  ? `Payée le ${jourMoisAnnee(facture.payee_le)}`
+                  : `À régler avant le ${jourMoisAnnee(facture.date_echeance)}`}
+              </div>
+            </div>
+          </Carte>
+          <Avis facture={facture} />
         </div>
-        <div>
-          <div className="montant">{fcfa(facture.total)} <small>FCFA</small></div>
-          <div style={{ fontSize: 13, fontWeight: 500, marginTop: 2 }}>
-            {facture.statut === 'payee'
-              ? `Payée le ${jourMoisAnnee(facture.payee_le)}`
-              : `À régler avant le ${jourMoisAnnee(facture.date_echeance)}`}
-          </div>
-        </div>
-      </Carte>
 
-      <Avis facture={facture} />
+        <Carte className="compacte">
+          <h2>Détail</h2>
+          <LigneInfo libelle="Loyer" valeur={`${fcfa(facture.loyer)} FCFA`} />
+          <LigneInfo
+            libelle={`Électricité (${nombre(facture.conso_elec)} kWh)`}
+            valeur={`${fcfa(facture.electricite)} FCFA`}
+          />
+          <LigneInfo libelle={`Eau (${nombre(facture.conso_eau)} m³)`} valeur={`${fcfa(facture.eau)} FCFA`} />
+          <LigneInfo libelle="Autres charges" valeur={`${fcfa(facture.autres)} FCFA`} />
+          {facture.charges_communes > 0 && (
+            <LigneInfo libelle="Charges communes" valeur={`${fcfa(facture.charges_communes)} FCFA`} />
+          )}
+          {facture.penalite > 0 && (
+            <LigneInfo libelle="Pénalité de retard" valeur={`${fcfa(facture.penalite)} FCFA`} ton="rouge" />
+          )}
+          <hr className="sep" />
+          <LigneInfo libelle="Total" valeur={`${fcfa(facture.total)} FCFA`} fort />
+        </Carte>
+      </div>
 
-      <Carte className="compacte">
-        <h2>Détail</h2>
-        <LigneInfo libelle="Loyer" valeur={`${fcfa(facture.loyer)} FCFA`} />
-        <LigneInfo
-          libelle={`Électricité (${nombre(facture.conso_elec)} kWh)`}
-          valeur={`${fcfa(facture.electricite)} FCFA`}
-        />
-        <LigneInfo libelle={`Eau (${nombre(facture.conso_eau)} m³)`} valeur={`${fcfa(facture.eau)} FCFA`} />
-        <LigneInfo libelle="Autres charges" valeur={`${fcfa(facture.autres)} FCFA`} />
-        {facture.charges_communes > 0 && (
-          <LigneInfo libelle="Charges communes" valeur={`${fcfa(facture.charges_communes)} FCFA`} />
-        )}
-        {facture.penalite > 0 && (
-          <LigneInfo libelle="Pénalité de retard" valeur={`${fcfa(facture.penalite)} FCFA`} ton="rouge" />
-        )}
-        <hr className="sep" />
-        <LigneInfo libelle="Total" valeur={`${fcfa(facture.total)} FCFA`} fort />
-      </Carte>
+      <div className="grille-web hero-gauche">
+        <Carte className="compacte">
+          <h2>Tarifs appliqués</h2>
+          <LigneInfo libelle="Électricité" valeur={`${nombre(facture.conditions.prix_kwh)} FCFA / kWh`} />
+          <LigneInfo libelle="Eau" valeur={`${nombre(facture.conditions.prix_m3)} FCFA / m³`} />
+          <span className="petit">Fixés par votre propriétaire.</span>
+        </Carte>
 
-      <Bouton
-        variante="secondaire"
-        onClick={async () =>
-          enregistrer(
-            await obtenirPdfDocument(`facture-${facture.id}`, `/factures/${facture.id}/pdf/`, 'la facture'),
-            `facture-${facture.numero}.pdf`,
-          )
-        }
-      >
-        <IcTelecharger taille={20} />
-        Télécharger la facture (PDF)
-      </Bouton>
-
-      <Carte className="compacte">
-        <h2>Tarifs appliqués</h2>
-        <LigneInfo libelle="Électricité" valeur={`${nombre(facture.conditions.prix_kwh)} FCFA / kWh`} />
-        <LigneInfo libelle="Eau" valeur={`${nombre(facture.conditions.prix_m3)} FCFA / m³`} />
-        <span className="petit">Fixés par votre propriétaire.</span>
-      </Carte>
+        <Bouton
+          variante="secondaire"
+          onClick={async () =>
+            enregistrer(
+              await obtenirPdfDocument(`facture-${facture.id}`, `/factures/${facture.id}/pdf/`, 'la facture'),
+              `facture-${facture.numero}.pdf`,
+            )
+          }
+        >
+          <IcTelecharger taille={20} />
+          Télécharger la facture (PDF)
+        </Bouton>
+      </div>
     </>
   );
 }

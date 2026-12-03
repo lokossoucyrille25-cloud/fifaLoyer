@@ -91,86 +91,94 @@ export default function Accueil() {
         </div>
       )}
 
-      <Etat etat={factures} squelettes={<div className="squelette" style={{ height: 190 }} />}>
-        {() =>
-          principale ? (
-            <Carte className="carte-verte">
-              <div className="entre">
-                <span style={{ fontSize: 13, fontWeight: 700 }}>Loyer de {nomMois(principale.mois)}</span>
-                <Pastille statut={principale.statut} />
-              </div>
-              <div>
-                <div className="montant">
-                  {fcfa(principale.total)} <small>FCFA</small>
-                </div>
-                <div style={{ fontSize: 13, fontWeight: 500, marginTop: 2 }}>
-                  <Texte facture={principale} />
-                </div>
-              </div>
-              <ActionFacture facture={principale} />
-            </Carte>
-          ) : (
-            <Carte>
-              <strong>Pas encore de facture ce mois-ci</strong>
-              <span className="discret">
-                Votre facture apparaît dès que votre propriétaire a validé vos relevés d'électricité et d'eau.
-              </span>
-              <Bouton to="/releve">Saisir un relevé de compteur</Bouton>
-            </Carte>
-          )
-        }
-      </Etat>
+      <div className="grille-web hero-gauche">
+        <div className="colonne" style={{ gap: 14 }}>
+          <Etat etat={factures} squelettes={<div className="squelette" style={{ height: 190 }} />}>
+            {() =>
+              principale ? (
+                <Carte className="carte-verte">
+                  <div className="entre">
+                    <span style={{ fontSize: 13, fontWeight: 700 }}>Loyer de {nomMois(principale.mois)}</span>
+                    <Pastille statut={principale.statut} />
+                  </div>
+                  <div>
+                    <div className="montant">
+                      {fcfa(principale.total)} <small>FCFA</small>
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 500, marginTop: 2 }}>
+                      <Texte facture={principale} />
+                    </div>
+                  </div>
+                  <ActionFacture facture={principale} />
+                </Carte>
+              ) : (
+                <Carte>
+                  <strong>Pas encore de facture ce mois-ci</strong>
+                  <span className="discret">
+                    Votre facture apparaît dès que votre propriétaire a validé vos relevés d'électricité et d'eau.
+                  </span>
+                  <Bouton to="/releve">Saisir un relevé de compteur</Bouton>
+                </Carte>
+              )
+            }
+          </Etat>
 
-      {rappelReleves && (
-        <Link to="/releve" className="lien-carte ambre">
-          <span className="plein">Pensez à saisir vos relevés de compteur</span>
-          <IcSuivant taille={18} />
-        </Link>
-      )}
-
-      <Carte className="compacte">
-        <div className="entre">
-          <h2>Charges de {nomMois(moisCourantIso())}</h2>
-          <Link to="/charges" className="lien-vert">Voir le détail</Link>
+          {rappelReleves && (
+            <Link to="/releve" className="lien-carte ambre">
+              <span className="plein">Pensez à saisir vos relevés de compteur</span>
+              <IcSuivant taille={18} />
+            </Link>
+          )}
         </div>
-        {courant ? (
-          <>
-            <div className="rangee">
-              <span className="rond-icone"><IcEclair taille={18} /></span>
-              <span className="plein valeur-forte" style={{ fontWeight: 600, fontSize: 14 }}>Électricité</span>
-              <strong style={{ fontSize: 14 }}>{fcfa(courant.electricite)} FCFA</strong>
-            </div>
-            <div className="rangee">
-              <span className="rond-icone"><IcGoutte taille={18} /></span>
-              <span className="plein" style={{ fontWeight: 600, fontSize: 14 }}>Eau</span>
-              <strong style={{ fontSize: 14 }}>{fcfa(courant.eau)} FCFA</strong>
-            </div>
-            <LigneInfo libelle="Autres charges" valeur={`${fcfa(courant.autres)} FCFA`} />
-            {(courant.charges_communes || 0) > 0 && (
-              <LigneInfo libelle="Charges communes" valeur={`${fcfa(courant.charges_communes)} FCFA`} />
-            )}
-          </>
-        ) : (
-          <div className="squelette" style={{ height: 96 }} />
-        )}
-      </Carte>
 
-      <Bouton variante="secondaire" to="/incidents">
-        Signaler une panne / un problème
-      </Bouton>
+        <div className="colonne" style={{ gap: 14 }}>
+          <Carte className="compacte">
+            <div className="entre">
+              <h2>Charges de {nomMois(moisCourantIso())}</h2>
+              <Link to="/charges" className="lien-vert">Voir le détail</Link>
+            </div>
+            {courant ? (
+              <>
+                <div className="rangee">
+                  <span className="rond-icone"><IcEclair taille={18} /></span>
+                  <span className="plein valeur-forte" style={{ fontWeight: 600, fontSize: 14 }}>Électricité</span>
+                  <strong style={{ fontSize: 14 }}>{fcfa(courant.electricite)} FCFA</strong>
+                </div>
+                <div className="rangee">
+                  <span className="rond-icone"><IcGoutte taille={18} /></span>
+                  <span className="plein" style={{ fontWeight: 600, fontSize: 14 }}>Eau</span>
+                  <strong style={{ fontSize: 14 }}>{fcfa(courant.eau)} FCFA</strong>
+                </div>
+                <LigneInfo libelle="Autres charges" valeur={`${fcfa(courant.autres)} FCFA`} />
+                {(courant.charges_communes || 0) > 0 && (
+                  <LigneInfo libelle="Charges communes" valeur={`${fcfa(courant.charges_communes)} FCFA`} />
+                )}
+              </>
+            ) : (
+              <div className="squelette" style={{ height: 96 }} />
+            )}
+          </Carte>
+
+          <Bouton variante="secondaire" to="/incidents">
+            Signaler une panne / un problème
+          </Bouton>
+        </div>
+      </div>
 
       {autres.length > 0 && (
         <>
           <h2 className="titre-section">Dernières factures</h2>
-          {autres.map((f) => (
-            <Link key={f.id} to={`/factures/${f.id}`} className="item-liste">
-              <span className="plein">
-                <strong>{majuscule(nomMois(f.mois))} {f.mois.slice(0, 4)}</strong>
-                <span className="petit">{fcfa(f.total)} FCFA</span>
-              </span>
-              <Pastille statut={f.statut} />
-            </Link>
-          ))}
+          <div className="grille-items">
+            {autres.map((f) => (
+              <Link key={f.id} to={`/factures/${f.id}`} className="item-liste">
+                <span className="plein">
+                  <strong>{majuscule(nomMois(f.mois))} {f.mois.slice(0, 4)}</strong>
+                  <span className="petit">{fcfa(f.total)} FCFA</span>
+                </span>
+                <Pastille statut={f.statut} />
+              </Link>
+            ))}
+          </div>
         </>
       )}
     </Ecran>

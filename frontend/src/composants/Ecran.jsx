@@ -17,26 +17,38 @@ const ONGLETS = {
   ],
 };
 
+const BASE_ASSETS = import.meta.env.BASE_URL || '/app/';
+
 function NavBas({ type }) {
   const { pathname } = useLocation();
   return (
     <nav className="nav" aria-label="Navigation principale">
-      {ONGLETS[type].map(({ vers, libelle, Icone, actif }) => (
-        <NavLink key={vers} to={vers} className={actif(pathname) ? 'actif' : ''} end>
-          <Icone />
-          {libelle}
-        </NavLink>
-      ))}
+      <div className="nav-marque">
+        <img src={`${BASE_ASSETS}icones/icone-192.png`} alt="" className="logo-nav" />
+        <div className="nav-marque-texte">
+          <strong>fifaLoyer</strong>
+          <span>{type === 'proprio' ? 'Espace propriétaire' : 'Espace locataire'}</span>
+        </div>
+      </div>
+      <div className="nav-liens">
+        {ONGLETS[type].map(({ vers, libelle, Icone, actif }) => (
+          <NavLink key={vers} to={vers} className={actif(pathname) ? 'actif' : ''} end>
+            <Icone />
+            <span>{libelle}</span>
+          </NavLink>
+        ))}
+      </div>
     </nav>
   );
 }
 
 // Structure commune : en-tête (compact avec retour, ou grand), contenu qui défile,
-// barre d'action en bas, navigation, et le bouton d'aide du locataire.
+// barre d'action en bas, navigation (barre en bas sur mobile, panneau latéral sur desktop),
+// et le bouton d'aide du locataire.
 export function Ecran({ titre, sousTitre, retour, nav, pied, aide, actionEntete, sansEntete, children }) {
   const enLigne = useReseau();
   return (
-    <div className="ecran">
+    <div className={`ecran${nav ? ' avec-nav' : ''}`}>
       {!enLigne && (
         <div className="bandeau-hors-ligne" role="status">
           Hors connexion : vous pouvez continuer, tout sera envoyé au retour du réseau.
@@ -45,29 +57,40 @@ export function Ecran({ titre, sousTitre, retour, nav, pied, aide, actionEntete,
       {!sansEntete &&
         (retour ? (
           <header className="entete">
-            <Link to={retour} className="retour" aria-label="Retour">
-              <IcRetour />
-            </Link>
-            <h1>{titre}</h1>
+            <div className="entete-interieur">
+              <Link to={retour} className="retour" aria-label="Retour">
+                <IcRetour />
+              </Link>
+              <h1>{titre}</h1>
+            </div>
           </header>
         ) : (
           <header className="entete-grand">
-            <div>
-              <h1>{titre}</h1>
-              {sousTitre && <p>{sousTitre}</p>}
+            <div className="entete-interieur entre">
+              <div>
+                <h1>{titre}</h1>
+                {sousTitre && <p>{sousTitre}</p>}
+              </div>
+              {actionEntete}
             </div>
-            {actionEntete}
           </header>
         ))}
       <div className={`zone${aide ? ' avec-aide' : ''}`}>
-        <main className="contenu">{children}</main>
+        <main className="contenu">
+          <div className="contenu-interieur">{children}</div>
+        </main>
         {aide && (
           <Link to="/aide" className="fab" aria-label="Aide : écrire à mon propriétaire">
-            <IcAide taille={26} />
+            <IcAide taille={24} />
+            <span className="fab-texte">Aide</span>
           </Link>
         )}
       </div>
-      {pied && <div className="pied">{pied}</div>}
+      {pied && (
+        <div className="pied">
+          <div className="pied-interieur">{pied}</div>
+        </div>
+      )}
       {nav && <NavBas type={nav} />}
     </div>
   );

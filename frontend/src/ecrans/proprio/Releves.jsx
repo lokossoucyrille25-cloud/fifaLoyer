@@ -25,19 +25,21 @@ export default function Releves() {
       <Etat etat={etat}>
         {(releves) =>
           releves.length ? (
-            releves.map((r) => (
-              <Link key={r.id} to={`/proprio/releves/${r.id}`} className="item-liste">
-                <span className="rond-icone">{r.type === 'elec' ? <IcEclair taille={18} /> : <IcGoutte taille={18} />}</span>
-                <span className="plein">
-                  <strong>{r.locataire.nom_complet}</strong>
-                  <span className="petit">
-                    {r.type === 'elec' ? 'Électricité' : 'Eau'} · {majuscule(nomMois(r.mois))} · {nombre(r.consommation)} {r.unite}
+            <div className="grille-items">
+              {releves.map((r) => (
+                <Link key={r.id} to={`/proprio/releves/${r.id}`} className="item-liste">
+                  <span className="rond-icone">{r.type === 'elec' ? <IcEclair taille={18} /> : <IcGoutte taille={18} />}</span>
+                  <span className="plein">
+                    <strong>{r.locataire.nom_complet}</strong>
+                    <span className="petit">
+                      {r.type === 'elec' ? 'Électricité' : 'Eau'} · {majuscule(nomMois(r.mois))} · {nombre(r.consommation)} {r.unite}
+                    </span>
                   </span>
-                </span>
-                <Pastille statut={r.statut} />
-                <IcSuivant taille={18} />
-              </Link>
-            ))
+                  <Pastille statut={r.statut} />
+                  <IcSuivant taille={18} />
+                </Link>
+              ))}
+            </div>
           ) : (
             <Vide
               titre={onglet === 'a_valider' ? 'Aucun relevé à valider' : 'Aucun relevé validé'}
