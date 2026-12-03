@@ -6,7 +6,7 @@ Tout le projet (Frontend React PWA + Backend API Django + Cron quotidien) est co
 
 | Service / Composant | Technologie | Configuration (`vercel.json`) |
 |---|---|---|
-| `frontend` (`frontend/`) | React + Vite PWA (`dist`) | Service Vite exposé publiquement sous `/app` et `/app/*` (fallback SPA `/index.html`, sans catch-all `/*`) |
+| `frontend` (`frontend/`) | React + Vite PWA (`dist`) | Service Vite exposé sous `/app` et `/app/*` (avec redirection `/` → `/app/` et fallback `/index.html`, sans catch-all `/*`) |
 | `backend` (`backend/`) | Django + DRF (`loyer_api.wsgi:application`) | Service Django exposé publiquement uniquement sur `/api` et `/api/*` (avec binding interne `FRONTEND_URL` → `frontend`) |
 | Base de données | PostgreSQL serverless (Neon) | `DATABASE_URL` + `DATABASE_URL_UNPOOLED` |
 | Photos & médias | Vercel Blob Storage | `BLOB_READ_WRITE_TOKEN` (fallback local hors Vercel) |

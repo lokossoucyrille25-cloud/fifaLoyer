@@ -151,6 +151,7 @@ class VercelTests(BaseTest):
 
         self.assertEqual(set(cfg["services"].keys()), {"frontend", "backend"})
         self.assertNotIn("app", cfg["services"])
+        self.assertNotIn("rewrites", cfg["services"]["frontend"])
 
         bindings = cfg["services"]["backend"].get("bindings", [])
         self.assertEqual(
@@ -165,10 +166,15 @@ class VercelTests(BaseTest):
             ],
         )
 
+        redirects = cfg.get("redirects", [])
+        self.assertIn({"source": "/", "destination": "/app/", "permanent": False}, redirects)
+
         rewrites = cfg["rewrites"]
         sources = [r["source"] for r in rewrites]
         self.assertIn("/api/(.*)", sources)
         self.assertIn("/api", sources)
+        self.assertIn("/app/assets/(.*)", sources)
+        self.assertIn("/app/icones/(.*)", sources)
         self.assertIn("/app/(.*)", sources)
         self.assertIn("/app", sources)
         # Ni l'admin Django ni le catch-all root ne doivent être exposés publiquement
@@ -176,6 +182,10 @@ class VercelTests(BaseTest):
         self.assertNotIn("/admin/(.*)", sources)
         self.assertNotIn("/static/(.*)", sources)
         self.assertNotIn("/(.*)", sources)
+
+        par_source = {r["source"]: r["destination"] for r in rewrites}
+        self.assertEqual(par_source["/app"], {"service": "frontend", "path": "/index.html"})
+        self.assertEqual(par_source["/app/(.*)"], {"service": "frontend", "path": "/index.html"})
 
     @patch("loyer_api.services.requests.get")
     def test_service_binding_frontend_url(self, mock_get):

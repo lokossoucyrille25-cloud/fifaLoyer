@@ -9,7 +9,7 @@
  *  3. Met à jour dist/index.html pour pointer vers sw.js
  */
 import { createHash } from 'crypto';
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import { isAbsolute, join, relative, resolve } from 'path';
 
 // Patterns de fichiers à précacher
@@ -20,6 +20,20 @@ const IGNORE = /(?:^|[\\/])(sw\.js|sw-push\.js|workbox-[^\\/]+\.js)$/i;
 function hashFile(filePath) {
   const content = readFileSync(filePath);
   return createHash('md5').update(content).digest('hex').slice(0, 8);
+}
+
+function copierSousDossier(srcDir, destDir, ignorerNom) {
+  mkdirSync(destDir, { recursive: true });
+  for (const name of readdirSync(srcDir)) {
+    if (ignorerNom && name === ignorerNom) continue;
+    const src = join(srcDir, name);
+    const dest = join(destDir, name);
+    if (statSync(src).isDirectory()) {
+      copierSousDossier(src, dest, null);
+    } else {
+      copyFileSync(src, dest);
+    }
+  }
 }
 
 function normaliserBase(rawBase = '/') {
@@ -195,6 +209,17 @@ self.addEventListener('notificationclick', (event) => {
 
         writeFileSync(join(distDir, 'sw.js'), swContent, 'utf8');
         console.log(`✅ sw.js généré : ${assets.length} fichiers précachés`);
+
+        // Si l'app est montée sous un sous-chemin (ex. /app/), dupliquer aussi dist/* -> dist/app/*
+        // afin que Vercel serve directement les assets statiques sans dépendre d'une réécriture par service.
+        const sousChemin = basePath.replace(/^\/+|\/+$/g, '');
+        if (sousChemin) {
+          const premierSegment = sousChemin.split('/')[0];
+          const cible = join(distDir, sousChemin);
+          rmSync(cible, { recursive: true, force: true });
+          copierSousDossier(distDir, cible, premierSegment);
+          console.log(`✅ Assets également copiés sous dist/${sousChemin}/`);
+        }
       },
     },
   };
