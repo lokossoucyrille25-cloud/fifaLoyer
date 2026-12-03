@@ -2,6 +2,7 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 from .bdd import charger_env, config_bdd
 
@@ -30,7 +31,10 @@ def _liste_env(nom, defaut=""):
     return [item.strip() for item in brute.split(",") if item.strip()]
 
 
-ALLOWED_HOSTS = _liste_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app")
+ALLOWED_HOSTS = _liste_env(
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1,.vercel.app,.vercel.internal",
+)
 for var_hote in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
     hote = os.environ.get(var_hote, "").strip()
     if hote and hote not in ALLOWED_HOSTS:
@@ -154,7 +158,7 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = _liste_env(
     "CORS_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000,http://127.0.0.1:3000",
 )
 for var_hote in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
     hote = os.environ.get(var_hote, "").strip()
@@ -173,6 +177,22 @@ CSRF_TRUSTED_ORIGINS = _liste_env("DJANGO_CSRF_ORIGINS") + [
 ]
 if EN_VERCEL and "https://*.vercel.app" not in CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
+
+# Binding Vercel Services : URL interne du service frontend + préfixe public (/app)
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
+_prefixe_frontend = os.environ.get("FRONTEND_PUBLIC_PATH", "/app").strip("/")
+FRONTEND_PUBLIC_PATH = f"/{_prefixe_frontend}" if _prefixe_frontend else "/"
+
+if FRONTEND_URL:
+    _frontend_parse = urlparse(FRONTEND_URL)
+    if _frontend_parse.hostname and _frontend_parse.hostname not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_frontend_parse.hostname)
+    if _frontend_parse.scheme in ("http", "https") and _frontend_parse.netloc:
+        _origine_frontend = f"{_frontend_parse.scheme}://{_frontend_parse.netloc}"
+        if _origine_frontend not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(_origine_frontend)
+        if _origine_frontend not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origine_frontend)
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

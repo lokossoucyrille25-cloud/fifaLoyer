@@ -19,9 +19,11 @@ registerSW({
   },
 });
 
+const baseRouter = (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/';
+
 createRoot(document.getElementById('racine')).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={baseRouter === '/' ? undefined : baseRouter}>
       <Fournisseurs>
         {/* Bannière d'installation PWA (Android natif + guide iOS) */}
         <InstallPwa />

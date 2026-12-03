@@ -56,7 +56,7 @@ export default function Inscription() {
   return (
     <form className="connexion" onSubmit={valider}>
       <div className="logo">
-        <img src="/icones/icone-192.png" alt="Logo fifaLoyer" className="logo-img" />
+        <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-192.png`} alt="Logo fifaLoyer" className="logo-img" />
       </div>
       <div className="colonne" style={{ gap: 6 }}>
         <h1 className="grand-titre" style={{ marginTop: 0 }}>Créer un compte</h1>

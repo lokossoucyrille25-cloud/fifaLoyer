@@ -6,6 +6,7 @@ import vitePwaFallback from './scripts/vite-pwa-fallback.js';
 const api = process.env.VITE_PROXY_API || 'http://localhost:8000';
 
 export default defineConfig({
+  base: '/app/',
   plugins: [
     react(),
     VitePWA({
@@ -28,34 +29,34 @@ export default defineConfig({
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'any',
-        start_url: '/?source=pwa',
-        scope: '/',
-        id: '/fifaloyer',
+        start_url: '/app/?source=pwa',
+        scope: '/app/',
+        id: '/app/',
         categories: ['finance', 'utilities'],
         icons: [
-          { src: '/icones/icone-72.png',  sizes: '72x72',   type: 'image/png' },
-          { src: '/icones/icone-96.png',  sizes: '96x96',   type: 'image/png' },
-          { src: '/icones/icone-128.png', sizes: '128x128', type: 'image/png' },
-          { src: '/icones/icone-144.png', sizes: '144x144', type: 'image/png' },
-          { src: '/icones/icone-152.png', sizes: '152x152', type: 'image/png' },
-          { src: '/icones/icone-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icones/icone-384.png', sizes: '384x384', type: 'image/png' },
-          { src: '/icones/icone-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icones/icone-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: '/icones/icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/app/icones/icone-72.png',  sizes: '72x72',   type: 'image/png' },
+          { src: '/app/icones/icone-96.png',  sizes: '96x96',   type: 'image/png' },
+          { src: '/app/icones/icone-128.png', sizes: '128x128', type: 'image/png' },
+          { src: '/app/icones/icone-144.png', sizes: '144x144', type: 'image/png' },
+          { src: '/app/icones/icone-152.png', sizes: '152x152', type: 'image/png' },
+          { src: '/app/icones/icone-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/app/icones/icone-384.png', sizes: '384x384', type: 'image/png' },
+          { src: '/app/icones/icone-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/app/icones/icone-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/app/icones/icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
           {
             name: 'Mes factures',
             short_name: 'Factures',
-            url: '/factures',
-            icons: [{ src: '/icones/icone-96.png', sizes: '96x96' }],
+            url: '/app/factures',
+            icons: [{ src: '/app/icones/icone-96.png', sizes: '96x96' }],
           },
           {
             name: 'Mes charges',
             short_name: 'Charges',
-            url: '/charges',
-            icons: [{ src: '/icones/icone-96.png', sizes: '96x96' }],
+            url: '/app/charges',
+            icons: [{ src: '/app/icones/icone-96.png', sizes: '96x96' }],
           },
         ],
         screenshots: [],
@@ -65,9 +66,9 @@ export default defineConfig({
       selfDestroying: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/, /^\/admin/],
-        importScripts: ['/sw-push.js'],
+        navigateFallback: '/app/index.html',
+        navigateFallbackDenylist: [/^\/api/],
+        importScripts: ['/app/sw-push.js'],
       },
       devOptions: {
         enabled: true,

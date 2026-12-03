@@ -45,7 +45,7 @@ export default function Accueil() {
       <Ecran sansEntete nav="locataire" aide={Boolean(moi.donnees.proprietaire)}>
         <div className="entre" style={{ alignItems: 'flex-start', paddingTop: 8 }}>
           <div className="rangee" style={{ alignItems: 'center', gap: 12 }}>
-            <img src="/icones/icone-192.png" alt="fifaLoyer" className="logo-accueil" />
+            <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-192.png`} alt="fifaLoyer" className="logo-accueil" />
             <div>
               <p className="salut">Bonjour, {prenom || '…'}</p>
               <h1 className="grand-titre">Votre logement</h1>
@@ -70,7 +70,7 @@ export default function Accueil() {
     <Ecran sansEntete nav="locataire" aide>
       <div className="entre" style={{ alignItems: 'flex-start', paddingTop: 8 }}>
         <div className="rangee" style={{ alignItems: 'center', gap: 12 }}>
-          <img src="/icones/icone-192.png" alt="fifaLoyer" className="logo-accueil" />
+          <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-192.png`} alt="fifaLoyer" className="logo-accueil" />
           <div>
             <p className="salut">Bonjour, {prenom || '…'}</p>
             <h1 className="grand-titre">Votre logement</h1>

@@ -96,7 +96,7 @@ export default function InstallPwa() {
   /* Android / Chrome / Edge : bannière native différée */
   return (
     <div className="bandeau-install" role="complementary" aria-label="Installer l'application">
-      <img src="/icones/icone-96.png" alt="" className="logo-mini" />
+      <img src={`${import.meta.env.BASE_URL || '/app/'}icones/icone-96.png`} alt="" className="logo-mini" />
       <span className="bandeau-install-texte">
         Installez <strong>fifaLoyer</strong> sur votre téléphone
       </span>

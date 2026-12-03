@@ -22,15 +22,22 @@ function hashFile(filePath) {
   return createHash('md5').update(content).digest('hex').slice(0, 8);
 }
 
-function collectAssets(dir, base = dir) {
+function normaliserBase(rawBase = '/') {
+  let base = rawBase || '/';
+  if (!base.startsWith('/')) base = `/${base}`;
+  if (!base.endsWith('/')) base = `${base}/`;
+  return base;
+}
+
+function collectAssets(dir, base = dir, urlBase = '/') {
   const entries = [];
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     const stat = statSync(full);
     if (stat.isDirectory()) {
-      entries.push(...collectAssets(full, base));
+      entries.push(...collectAssets(full, base, urlBase));
     } else if (GLOB_EXTENSIONS.test(name) && !IGNORE.test(full)) {
-      const url = '/' + relative(base, full).replace(/\\/g, '/');
+      const url = `${urlBase}${relative(base, full).replace(/\\/g, '/')}`;
       entries.push({ url, revision: hashFile(full) });
     }
   }
@@ -40,6 +47,7 @@ function collectAssets(dir, base = dir) {
 export default function vitePwaFallback() {
   let rootDir = process.cwd();
   let outDir = 'dist';
+  let basePath = '/app/';
 
   return {
     name: 'vite-pwa-fallback',
@@ -48,6 +56,7 @@ export default function vitePwaFallback() {
     configResolved(config) {
       rootDir = config.root || process.cwd();
       outDir = config.build?.outDir || 'dist';
+      basePath = normaliserBase(config.base || '/app/');
     },
     closeBundle: {
       sequential: true,
@@ -57,13 +66,14 @@ export default function vitePwaFallback() {
 
         let assets;
         try {
-          assets = collectAssets(distDir);
+          assets = collectAssets(distDir, distDir, basePath);
         } catch {
           // dist/ n'existe pas encore en mode dev
           return;
         }
 
         const precacheEntries = JSON.stringify(assets, null, 2);
+        const indexUrl = `${basePath}index.html`;
 
         // Service Worker complet généré en pur JS (pas de Rollup)
         const swContent = `
@@ -81,6 +91,19 @@ const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { CacheableResponsePlugin } = workbox.cacheableResponse;
 const { ExpirationPlugin } = workbox.expiration;
 
+function scopeSw() {
+  return self.registration?.scope || new URL('${basePath}', self.location.origin).href;
+}
+
+function urlDansScope(chemin) {
+  const scope = scopeSw();
+  const scopePath = new URL(scope).pathname;
+  if (!chemin || chemin === '/') return scope;
+  if (/^https?:\\/\\//i.test(chemin)) return chemin;
+  if (chemin.startsWith(scopePath)) return new URL(chemin, self.location.origin).href;
+  return new URL(chemin.replace(/^\\/+/, ''), scope).href;
+}
+
 // Mise à jour immédiate
 self.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
@@ -92,8 +115,8 @@ precacheAndRoute(${precacheEntries});
 
 // SPA fallback
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\\/api/, /^\\/admin/],
+  new NavigationRoute(createHandlerBoundToURL('${indexUrl}'), {
+    denylist: [/^\\/api/],
   })
 );
 
@@ -143,8 +166,8 @@ self.addEventListener('push', (event) => {
   const titre = donnees.titre || 'fifaLoyer';
   const options = {
     body: donnees.message || '',
-    icon: '/icones/icone-192.png',
-    badge: '/icones/icone-96.png',
+    icon: urlDansScope('icones/icone-192.png'),
+    badge: urlDansScope('icones/icone-96.png'),
     data: { lien: donnees.lien || '/' },
     vibrate: [100, 50, 100],
     tag: donnees.tag || 'fifaloyer-notif',
@@ -155,16 +178,16 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const lien = event.notification.data?.lien || '/';
+  const cible = urlDansScope(event.notification.data?.lien || '/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate?.(lien);
+          client.navigate?.(cible);
           return client.focus();
         }
       }
-      return self.clients.openWindow(lien);
+      return self.clients.openWindow(cible);
     })
   );
 });

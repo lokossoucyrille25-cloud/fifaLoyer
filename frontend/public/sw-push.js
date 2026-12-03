@@ -3,6 +3,19 @@
  * Ce fichier est chargé via importScripts() dans le SW final.
  */
 
+function scopeSw() {
+  return self.registration?.scope || new URL('/app/', self.location.origin).href;
+}
+
+function urlDansScope(chemin) {
+  const scope = scopeSw();
+  const basePath = new URL(scope).pathname;
+  if (!chemin || chemin === '/') return scope;
+  if (/^https?:\/\//i.test(chemin)) return chemin;
+  if (chemin.startsWith(basePath)) return new URL(chemin, self.location.origin).href;
+  return new URL(chemin.replace(/^\/+/, ''), scope).href;
+}
+
 self.addEventListener('push', (event) => {
   if (!event.data) return;
   let donnees = {};
@@ -14,8 +27,8 @@ self.addEventListener('push', (event) => {
   const titre = donnees.titre || 'fifaLoyer';
   const options = {
     body: donnees.message || '',
-    icon: '/icones/icone-192.png',
-    badge: '/icones/icone-96.png',
+    icon: urlDansScope('icones/icone-192.png'),
+    badge: urlDansScope('icones/icone-96.png'),
     data: { lien: donnees.lien || '/' },
     vibrate: [100, 50, 100],
     tag: donnees.tag || 'fifaloyer-notif',
@@ -26,16 +39,16 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const lien = event.notification.data?.lien || '/';
+  const cible = urlDansScope(event.notification.data?.lien || '/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate?.(lien);
+          client.navigate?.(cible);
           return client.focus();
         }
       }
-      return self.clients.openWindow(lien);
+      return self.clients.openWindow(cible);
     }),
   );
 });

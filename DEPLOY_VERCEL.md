@@ -2,15 +2,17 @@
 
 Tout le projet (Frontend React PWA + Backend API Django + Cron quotidien) est configuré pour être déployé en **un seul projet Vercel** depuis le dossier `loyer-app/loyer-app/`.
 
-## Architecture sur Vercel
+## Architecture sur Vercel (Multi-Services)
 
-| Composant | Technologie | Configuration |
+| Service / Composant | Technologie | Configuration (`vercel.json`) |
 |---|---|---|
-| Frontend PWA | React + Vite (`frontend/dist`) | `vercel.json` (`buildCommand`, `outputDirectory`) |
-| Backend API | Django + DRF (`api/index.py` -> `backend/`) | `@vercel/python` + `requirements.txt` |
-| Base de données | PostgreSQL serverless (Neon / Supabase) | `DATABASE_URL` |
+| `frontend` (`frontend/`) | React + Vite PWA (`dist`) | Service Vite exposé publiquement sous `/app` et `/app/*` (fallback SPA `/index.html`, sans catch-all `/*`) |
+| `backend` (`backend/`) | Django + DRF (`loyer_api.wsgi:application`) | Service Django exposé publiquement uniquement sur `/api` et `/api/*` (avec binding interne `FRONTEND_URL` → `frontend`) |
+| Base de données | PostgreSQL serverless (Neon) | `DATABASE_URL` + `DATABASE_URL_UNPOOLED` |
 | Photos & médias | Vercel Blob Storage | `BLOB_READ_WRITE_TOKEN` (fallback local hors Vercel) |
 | Factures & rappels auto | Vercel Cron Jobs | `GET /api/cron/taches/` tous les jours à `07:00 UTC` |
+
+En local, vous pouvez tester tous les services ensemble sur un seul port (`http://localhost:3000`) avec `vercel dev`.
 
 ---
 
@@ -46,7 +48,7 @@ Sur Vercel, le système de fichiers est éphémère : SQLite et `backend/media/`
 
 ### Option 2 : Via le tableau de bord Vercel Storage
 
-1. Sur [vercel.com](https://vercel.com), importez le dépôt (avec **Root Directory** réglé sur le dossier contenant `vercel.json`, `api/` et `backend/`).
+1. Sur [vercel.com](https://vercel.com), importez le dépôt (avec **Root Directory** à la racine contenant `vercel.json`, `frontend/` et `backend/`).
 2. Dans l'onglet **Storage** de votre projet Vercel :
    - Créez une base **Neon Postgres** et connectez-la au projet → Vercel injecte automatiquement `DATABASE_URL` et `DATABASE_URL_UNPOOLED` (ou `POSTGRES_URL`).
    - Créez un **Blob Store** et connectez-le au projet → Vercel injecte automatiquement `BLOB_READ_WRITE_TOKEN` pour conserver les photos (relevés, captures de paiement, états des lieux, incidents).
@@ -111,15 +113,16 @@ cd backend
 .\.venv\Scripts\python.exe manage.py importer_sqlite
 ```
 
-Vous pouvez aussi créer votre premier compte **Propriétaire** directement depuis la page `/inscription` de l'application déployée.
+Vous pouvez aussi créer votre premier compte **Propriétaire** directement depuis la page `/app/inscription` de l'application déployée.
 
 ---
 
 ## Étape 6 — Vérifier le déploiement
 
 1. Ouvrez `https://votre-projet.vercel.app/api/sante/` → doit renvoyer :
-   `{"ok": true, "bdd": "postgresql", "stockage": "vercel_blob", "push_configure": true}`
-2. Ouvrez `https://votre-projet.vercel.app/` sur mobile ou desktop :
+   `{"ok": true, "bdd": "postgresql", "stockage": "vercel_blob", "push_configure": true, "frontend": {"binde": ..., "prefixe": "/app"}}`
+   *(ou `?verifier_frontend=1` pour tester le binding interne `FRONTEND_URL` → `frontend`)*.
+2. Ouvrez `https://votre-projet.vercel.app/app` sur mobile ou desktop :
    - Le navigateur propose l'installation PWA.
-   - Les routes (`/connexion`, `/inscription`, `/factures`, `/proprio`) répondent sans erreur 404.
+   - Les routes (`/app/connexion`, `/app/inscription`, `/app/factures`, `/app/proprio`) répondent sans erreur 404 (l'admin Django `/admin/` et la racine `/` ne sont pas exposés publiquement).
    - Dans **Profil → Notifications**, activez les notifications Web Push.

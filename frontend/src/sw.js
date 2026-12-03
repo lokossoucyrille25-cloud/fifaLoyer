@@ -29,11 +29,22 @@ cleanupOutdatedCaches();
 const manifeste = self.__WB_MANIFEST;
 precacheAndRoute(manifeste || []);
 
+const BASE_SCOPE = self.registration?.scope || new URL('/app/', self.location.origin).href;
+
+function urlDansScope(chemin) {
+  const scope = self.registration?.scope || BASE_SCOPE;
+  const scopePath = new URL(scope).pathname;
+  if (!chemin || chemin === '/') return scope;
+  if (/^https?:\/\//i.test(chemin)) return chemin;
+  if (chemin.startsWith(scopePath)) return new URL(chemin, self.location.origin).href;
+  return new URL(chemin.replace(/^\/+/, ''), scope).href;
+}
+
 // SPA : toutes les navigations (sauf /api/) retournent index.html depuis le cache
 if (manifeste?.length) {
   registerRoute(
-    new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-      denylist: [/^\/api/, /^\/admin/],
+    new NavigationRoute(createHandlerBoundToURL(new URL(BASE_SCOPE).pathname + 'index.html'), {
+      denylist: [/^\/api/],
     }),
   );
 }
@@ -91,8 +102,8 @@ self.addEventListener('push', (event) => {
   const titre = donnees.titre || 'fifaLoyer';
   const options = {
     body: donnees.message || '',
-    icon: '/icones/icone-192.png',
-    badge: '/icones/icone-96.png',
+    icon: urlDansScope('icones/icone-192.png'),
+    badge: urlDansScope('icones/icone-96.png'),
     image: donnees.image || undefined,
     data: { lien: donnees.lien || '/' },
     vibrate: [100, 50, 100],
@@ -105,17 +116,17 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const lien = event.notification.data?.lien || '/';
+  const cible = urlDansScope(event.notification.data?.lien || '/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       // Réutiliser un onglet existant si possible
       for (const client of clients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate?.(lien);
+          client.navigate?.(cible);
           return client.focus();
         }
       }
-      return self.clients.openWindow(lien);
+      return self.clients.openWindow(cible);
     }),
   );
 });

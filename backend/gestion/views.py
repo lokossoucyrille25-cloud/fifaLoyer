@@ -1043,6 +1043,8 @@ class SanteView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
+        from loyer_api.services import url_frontend, verifier_frontend
+
         db_cfg = settings.DATABASES["default"]
         moteur = db_cfg["ENGINE"].rsplit(".", 1)[-1]
         hote = str(db_cfg.get("HOST") or "")
@@ -1052,6 +1054,14 @@ class SanteView(APIView):
             getattr(settings, "VAPID_PUBLIC_KEY", "").strip()
             and getattr(settings, "VAPID_PRIVATE_KEY", "").strip()
         )
+        frontend_info = {
+            "binde": bool(url_frontend()),
+            "prefixe": getattr(settings, "FRONTEND_PUBLIC_PATH", "/app"),
+        }
+        if request.query_params.get("verifier_frontend") == "1":
+            etat = verifier_frontend()
+            frontend_info.update({"joignable": etat["joignable"], "statut": etat["statut"]})
+
         try:
             connection.ensure_connection()
         except Exception:
@@ -1062,6 +1072,7 @@ class SanteView(APIView):
                     "hebergeur_bdd": hebergeur_bdd,
                     "stockage": stockage,
                     "push_configure": push_configure,
+                    "frontend": frontend_info,
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
@@ -1072,6 +1083,7 @@ class SanteView(APIView):
                 "hebergeur_bdd": hebergeur_bdd,
                 "stockage": stockage,
                 "push_configure": push_configure,
+                "frontend": frontend_info,
             }
         )
 

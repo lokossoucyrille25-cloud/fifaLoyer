@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -84,10 +85,7 @@ class VercelTests(BaseTest):
         mock_requests.post.assert_called_once()
 
     def test_wsgi_middleware_restaure_path_info(self):
-        chemin_api = Path(settings.BASE_DIR).parent / "api" / "index.py"
-        spec = importlib.util.spec_from_file_location("vercel_api_index", chemin_api)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        from loyer_api.wsgi import VercelPathFixMiddleware
 
         appele = {}
 
@@ -95,8 +93,8 @@ class VercelTests(BaseTest):
             appele["path"] = environ["PATH_INFO"]
             return [b"ok"]
 
-        mw = module.VercelPathFixMiddleware(faux_wsgi)
-        mw({"PATH_INFO": "/api/index.py", "REQUEST_URI": "/api/factures/?bail=1"}, lambda *_: None)
+        mw = VercelPathFixMiddleware(faux_wsgi)
+        mw({"PATH_INFO": "/loyer_api/wsgi.py", "REQUEST_URI": "/api/factures/?bail=1"}, lambda *_: None)
         self.assertEqual(appele["path"], "/api/factures/")
 
     def test_config_bdd_neon_pooled_et_direct(self):
@@ -144,3 +142,65 @@ class VercelTests(BaseTest):
             charger_env([f], cible=env)
             self.assertEqual(env["DATABASE_URL"], "postgresql://from-file")
             self.assertEqual(env["EXISTANTE"], "deja-la")
+
+    def test_vercel_json_multi_services_et_bindings(self):
+        import json
+
+        vercel_path = Path(settings.ROOT_DIR) / "vercel.json"
+        cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(set(cfg["services"].keys()), {"frontend", "backend"})
+        self.assertNotIn("app", cfg["services"])
+
+        bindings = cfg["services"]["backend"].get("bindings", [])
+        self.assertEqual(
+            bindings,
+            [
+                {
+                    "type": "service",
+                    "service": "frontend",
+                    "format": "url",
+                    "env": "FRONTEND_URL",
+                }
+            ],
+        )
+
+        rewrites = cfg["rewrites"]
+        sources = [r["source"] for r in rewrites]
+        self.assertIn("/api/(.*)", sources)
+        self.assertIn("/api", sources)
+        self.assertIn("/app/(.*)", sources)
+        self.assertIn("/app", sources)
+        # Ni l'admin Django ni le catch-all root ne doivent être exposés publiquement
+        self.assertNotIn("/admin", sources)
+        self.assertNotIn("/admin/(.*)", sources)
+        self.assertNotIn("/static/(.*)", sources)
+        self.assertNotIn("/(.*)", sources)
+
+    @patch("loyer_api.services.requests.get")
+    def test_service_binding_frontend_url(self, mock_get):
+        from loyer_api.services import url_frontend, verifier_frontend
+
+        mock_get.return_value = MagicMock(status_code=200)
+        with patch.dict(os.environ, {"FRONTEND_URL": "https://frontend-internal.vercel.app"}):
+            self.assertEqual(url_frontend(), "https://frontend-internal.vercel.app/")
+            self.assertEqual(
+                url_frontend("/manifest.webmanifest"),
+                "https://frontend-internal.vercel.app/manifest.webmanifest",
+            )
+            res = self.client.get("/api/sante/?verifier_frontend=1")
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(
+                res.json()["frontend"],
+                {"binde": True, "prefixe": "/app", "joignable": True, "statut": 200},
+            )
+            mock_get.assert_called_once_with("https://frontend-internal.vercel.app/", timeout=2.0)
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FRONTEND_URL", None)
+            with self.settings(FRONTEND_URL=""):
+                self.assertEqual(url_frontend(), "")
+                self.assertEqual(
+                    verifier_frontend(),
+                    {"binde": False, "joignable": None, "statut": None},
+                )
